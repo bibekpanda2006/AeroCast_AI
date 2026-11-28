@@ -1,0 +1,7 @@
+Threshold,Model,Actual_Crossings,Detected_Crossings,Crossing_Recall
+120,Persistence,1154,0,0.0
+120,Global_Hybrid,1154,103,0.08925476603119584
+250,Persistence,1009,0,0.0
+250,Global_Hybrid,1009,0,0.0
+500,Persistence,222,0,0.0
+500,Global_Hybrid,222,0,0.0

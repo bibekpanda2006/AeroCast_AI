@@ -1,0 +1,6 @@
+Experiment,Training Records,Testing Records,MAE,RMSE,R2
+A - All training / All testing,56064,14013,8.7493,12.7411,0.7218
+B - Clean training / All testing,54050,14013,8.7974,12.7453,0.7216
+C - Clean training / Clean testing,54050,13525,8.8226,12.7773,0.7091
+Persistence baseline / All testing,0,14013,9.2221,14.0056,0.6639
+Persistence baseline / Clean testing,0,13525,9.3542,14.1152,0.645

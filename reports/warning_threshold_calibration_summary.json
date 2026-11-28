@@ -1,0 +1,10 @@
+{
+    "validation_records": 8784,
+    "actual_events_120": 78,
+    "alpha": 0.35,
+    "best_f1_trigger": 114,
+    "best_f1": 0.4,
+    "best_f1_precision": 0.4166666666666667,
+    "best_f1_recall": 0.38461538461538464,
+    "best_f1_crossing_recall": 0.1
+}

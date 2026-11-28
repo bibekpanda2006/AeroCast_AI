@@ -1,0 +1,58 @@
+{
+    "project": "AeroCast AI",
+    "target": "target_next_hour",
+    "best_model": "XGBoost",
+    "features": [
+        "AT",
+        "BP",
+        "SR",
+        "RH",
+        "WS",
+        "WD",
+        "PM25_lag_1h",
+        "PM25_lag_3h",
+        "PM25_lag_6h",
+        "PM25_lag_12h",
+        "PM25_lag_24h",
+        "hour_sin",
+        "hour_cos",
+        "month_sin",
+        "month_cos",
+        "station_Ashok Vihar",
+        "station_DC Stadium",
+        "station_Dwarka Sector 8",
+        "station_Najafgarh",
+        "station_Nehru Nagar",
+        "station_Okhla"
+    ],
+    "split_type": "Chronological 80/20",
+    "training_cutoff": "2019-06-26 08:00:00",
+    "training_records": 56064,
+    "testing_records": 14013,
+    "metrics": [
+        {
+            "Model": "XGBoost",
+            "MAE": 8.805,
+            "RMSE": 12.803,
+            "R2": 0.7191
+        },
+        {
+            "Model": "Random Forest",
+            "MAE": 8.857,
+            "RMSE": 13.015,
+            "R2": 0.7097
+        },
+        {
+            "Model": "Persistence Baseline",
+            "MAE": 9.222,
+            "RMSE": 14.006,
+            "R2": 0.6639
+        },
+        {
+            "Model": "Linear Regression",
+            "MAE": 12.916,
+            "RMSE": 16.982,
+            "R2": 0.5058
+        }
+    ]
+}

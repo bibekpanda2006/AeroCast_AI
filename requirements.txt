@@ -1,0 +1,10 @@
+
+Flask
+pandas
+numpy
+scikit-learn
+xgboost
+plotly
+requests
+joblib
+python-dotenv

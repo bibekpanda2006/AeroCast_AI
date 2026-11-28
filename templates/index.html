@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AeroCast AI | Environmental Intelligence</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark px-4">
+    <a class="navbar-brand fw-bold" href="/">AeroCast AI</a>
+
+    <div class="ms-auto">
+        <a href="/" class="nav-link d-inline">Dashboard</a>
+        <a href="/about" class="nav-link d-inline ms-3">About</a>
+    </div>
+</nav>
+
+<main class="container py-4">
+
+    <!-- HERO -->
+    <section class="hero rounded-4 p-4 p-md-5 mb-4">
+        <span class="eyebrow">ENVIRONMENTAL INTELLIGENCE PLATFORM</span>
+
+        <h1 class="mt-3">
+            Understand the Air.<br>
+            Anticipate the Future.
+        </h1>
+
+        <p class="mt-3">
+            Weather-aware machine learning for historical air pollution
+            analysis and short-term forecasting across Delhi NCR.
+        </p>
+
+        <span class="status">INDEPENDENT RESEARCH PROTOTYPE</span>
+    </section>
+
+    <!-- FORECAST CONFIGURATION -->
+    <section class="panel p-4 rounded-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h4 class="mb-0">Forecast Configuration</h4>
+            <span class="small text-secondary">Historical observation replay</span>
+        </div>
+
+        <div class="row g-3 mt-2">
+
+            <div class="col-md-5">
+                <label for="stationSelect" class="form-label">Monitoring Station</label>
+                <select id="stationSelect" class="form-select"></select>
+            </div>
+
+            <div class="col-md-5">
+    <label for="dateSelect" class="form-label">
+        Historical Observation (Date & Time)
+    </label>
+
+    <input
+        type="datetime-local"
+        id="dateSelect"
+        class="form-control"
+        step="3600"
+        required
+    >
+
+    <small class="text-secondary">
+        Select an available historical date and hour.
+    </small>
+</div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button id="loadButton" class="btn btn-success w-100">
+                    Forecast
+                </button>
+            </div>
+
+        </div>
+
+        <p id="dashboardMessage" class="small mt-3 mb-0">
+            Connecting to AeroCast AI...
+        </p>
+    </section>
+
+    <!-- MAIN METRICS -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h3 class="mb-0">Environmental Overview</h3>
+        <span class="small text-secondary">Delhi NCR · Historical Research Data</span>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Observed PM2.5</p>
+                <h2 id="currentPM25">--</h2>
+                <small id="observationInfo">Waiting for data</small>
+                <small class="d-block text-secondary mt-2">µg/m³</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>1-Hour Hybrid Forecast</p>
+                <h2 id="predictedPM25">--</h2>
+                <small id="forecastInfo">Waiting for forecast</small>
+                <small class="d-block text-secondary mt-2">µg/m³</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Temperature</p>
+                <h2 id="weatherValue">--</h2>
+                <small id="weatherInfo">Waiting for weather data</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Actual Next-Hour PM2.5</p>
+                <h2 id="actualPM25">--</h2>
+                <small id="actualInfo">Recorded historical value</small>
+                <small class="d-block text-secondary mt-2">µg/m³</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATION COMPARISON -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h4 class="mb-1">Multi-Station Intelligence</h4>
+                <p class="small text-secondary mb-0">
+                    Historical PM2.5 statistics across six monitoring stations
+                </p>
+            </div>
+            <span class="small text-secondary">Historical dataset</span>
+        </div>
+
+        <div id="stationComparison" class="row g-3 mt-2">
+            <div class="col-12 text-secondary small">
+                Loading station statistics...
+            </div>
+        </div>
+    </section>
+
+    <!-- HISTORICAL TREND -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <div class="mb-3">
+            <h4 class="mb-1">Historical Pollution Trend</h4>
+            <p class="small text-secondary mb-0">
+                PM2.5 observations over the selected station's historical record
+            </p>
+        </div>
+
+        <div style="position: relative; height: 320px;">
+            <canvas id="historyChart"></canvas>
+        </div>
+
+        <p class="small text-secondary mt-3 mb-0">
+            Historical observations only. Chart values are not live measurements.
+        </p>
+    </section>
+
+    <!-- FORECAST VS ACTUAL -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <div class="mb-3">
+            <h4 class="mb-1">Forecast vs Actual</h4>
+            <p class="small text-secondary mb-0">
+                Comparison of the model's one-hour prediction with the recorded
+                next-hour PM2.5 value for the selected observation
+            </p>
+        </div>
+
+        <div style="position: relative; height: 280px;">
+            <canvas id="forecastChart"></canvas>
+        </div>
+    </section>
+
+    <!-- MODEL INFORMATION -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <h4>Model Intelligence</h4>
+        <p class="small text-secondary">
+            Technical details of the forecasting model and research dataset
+        </p>
+
+        <div id="modelInfo" class="row g-3 mt-2">
+            <div class="col-12 text-secondary small">
+                Loading model information...
+            </div>
+        </div>
+    </section>
+
+
+<!-- EXPLAINABLE AI -->
+<section class="panel mt-4 p-4 rounded-4" id="explainableAI">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Explainable AI — Feature Importance</h4>
+            <p class="small text-secondary mb-0">
+                Global feature-importance ranking of the trained XGBoost model
+            </p>
+        </div>
+
+        <span class="status">MODEL-DERIVED INSIGHTS</span>
+    </div>
+
+    <div id="featureImportanceStatus" class="small text-secondary mb-3">
+        Loading feature importance...
+    </div>
+
+    <div style="position: relative; height: 620px; width: 100%;">
+        <canvas id="featureImportanceChart"></canvas>
+    </div>
+
+    <p class="small text-secondary mt-3 mb-0">
+        Method: XGBoost built-in feature importance.
+        These scores represent global model importance, not causal effects
+        or explanations of individual predictions.
+    </p>
+
+</section>
+
+  
+<!-- POLLUTION EPISODE INTELLIGENCE -->
+<section class="panel mt-4 p-4 rounded-4" id="pollutionIntelligence">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Pollution Episode Intelligence</h4>
+            <p class="small text-secondary mb-0">
+                Historical analysis of sustained elevated PM2.5 periods across six Delhi NCR stations
+            </p>
+        </div>
+        <span class="status">HISTORICAL RESEARCH ANALYSIS</span>
+    </div>
+
+    <!-- SUMMARY METRICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Qualifying Episodes</p>
+                <h2 id="totalEpisodes">--</h2>
+                <small>Across six stations</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Elevated Hours</p>
+                <h2 id="totalElevatedHours">--</h2>
+                <small>Combined station-hours</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Elevated Period</p>
+                <h2 id="overallElevatedPercentage">--</h2>
+                <small>Percentage of valid rolling hours</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="metric-card h-100">
+                <p>Reference Threshold</p>
+                <h2 id="episodeThreshold">--</h2>
+                <small>µg/m³ · 24-hour rolling average</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATION COMPARISON -->
+    <div class="mb-3">
+        <h5>Station-wise Elevated Pollution Hours</h5>
+        <p class="small text-secondary">
+            Percentage of valid rolling-average hours at or above the research threshold
+        </p>
+    </div>
+
+    <div style="position: relative; height: 320px;">
+        <canvas id="pollutionStationChart"></canvas>
+    </div>
+
+    <!-- EPISODE TABLE -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-5 mb-3">
+
+        <div>
+            <h5 class="mb-1">Historical Pollution Episodes</h5>
+            <p class="small text-secondary mb-0">
+                Qualifying episodes, ordered by most recent start time
+            </p>
+        </div>
+
+        <div>
+            <label for="episodeStationFilter" class="form-label small">
+                Filter by station
+            </label>
+            <select id="episodeStationFilter" class="form-select">
+                <option value="">All stations</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div id="episodeTableStatus" class="small text-secondary mb-2">
+        Loading pollution episodes...
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Station</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Duration</th>
+                    <th>Average</th>
+                    <th>Peak</th>
+                </tr>
+            </thead>
+            <tbody id="episodeTableBody">
+                <tr>
+                    <td colspan="6" class="text-secondary">
+                        Loading historical episodes...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="small text-secondary mt-3 mb-0">
+        Method: 24-hour rolling average PM2.5 ≥ 60 µg/m³ for at least
+        six consecutive hourly observations. Episodes are based on a
+        research-defined threshold and are not official pollution alerts
+        or AQI classifications. Historical data only.
+    </p>
+
+</section>
+
+
+    
+<!-- COUNTERFACTUAL WEATHER SIMULATOR -->
+<section class="panel mt-4 p-4 rounded-4" id="counterfactualSimulator">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Counterfactual Weather Simulator</h4>
+            <p class="small text-secondary mb-0">
+                Explore how alternative weather inputs affect the model's
+                one-hour PM2.5 prediction
+            </p>
+        </div>
+        <span class="status">MODEL-BASED WHAT-IF ANALYSIS</span>
+    </div>
+
+    <div class="alert alert-light border small">
+        Select a station and historical observation in Forecast Configuration.
+        Weather values will be loaded from that observation. You can then
+        modify them to explore an alternative scenario.
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <label for="scenarioAT" class="form-label">
+                Temperature (AT)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioAT" placeholder="Loading...">
+        </div>
+
+        <div class="col-md-4">
+            <label for="scenarioBP" class="form-label">
+                Pressure (BP)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioBP" placeholder="Loading...">
+        </div>
+
+        <div class="col-md-4">
+            <label for="scenarioRH" class="form-label">
+                Relative Humidity (RH)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioRH" placeholder="Loading...">
+        </div>
+
+        <div class="col-md-4">
+            <label for="scenarioWS" class="form-label">
+                Wind Speed (WS)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioWS" placeholder="Loading...">
+        </div>
+
+        <div class="col-md-4">
+            <label for="scenarioSR" class="form-label">
+                Solar Radiation (SR)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioSR" placeholder="Loading...">
+        </div>
+
+        <div class="col-md-4">
+            <label for="scenarioWD" class="form-label">
+                Wind Direction (WD)
+            </label>
+            <input type="number" step="any" class="form-control"
+                   id="scenarioWD" placeholder="Loading...">
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button id="runScenarioButton" class="btn btn-success">
+            Run Weather Scenario
+        </button>
+
+        <button id="resetScenarioButton" class="btn btn-outline-secondary">
+            Reset Weather Values
+        </button>
+    </div>
+
+    <p id="scenarioMessage" class="small text-secondary mt-3 mb-0">
+        Waiting for historical observation data...
+    </p>
+
+    <!-- SCENARIO RESULTS -->
+    <div id="scenarioResults" class="mt-4" style="display: none;">
+
+        <h5 class="mb-3">Scenario Results</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="metric-card h-100">
+                    <p>Baseline Prediction</p>
+                    <h2 id="scenarioBaseline">--</h2>
+                    <small>µg/m³</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="metric-card h-100">
+                    <p>Scenario Prediction</p>
+                    <h2 id="scenarioPrediction">--</h2>
+                    <small>µg/m³</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="metric-card h-100">
+                    <p>Prediction Difference</p>
+                    <h2 id="scenarioDifference">--</h2>
+                    <small id="scenarioDirection">
+                        Compared with baseline
+                    </small>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel p-3 rounded-3 mt-3">
+            <p class="mb-1">
+                <strong>Interpretation</strong>
+            </p>
+            <p id="scenarioInterpretation"
+               class="small text-secondary mb-0">
+                Scenario results will appear here.
+            </p>
+        </div>
+
+    </div>
+
+    <p class="small text-secondary mt-3 mb-0">
+        This is a model-based counterfactual experiment using historical
+        research data. It changes weather inputs while holding other model
+        inputs constant. Results do not establish causal effects and are
+        not real-world weather forecasts.
+    </p>
+
+</section>
+
+
+
+    <!-- RESEARCH CAPABILITIES -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <h4>Research Capabilities</h4>
+
+        <p class="small text-secondary">
+            Current functionality and planned research extensions
+        </p>
+
+        <div class="row g-3 mt-2">
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Weather-aware forecasting</strong>
+                    <small class="d-block mt-2">Implemented</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Multi-station analysis</strong>
+                    <small class="d-block mt-2">Implemented</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Explainable AI</strong>
+                    <small class="d-block mt-2">Global feature importance implemented</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Pollution episode analysis</strong>
+                    <small class="d-block mt-2">Implemented — historical episode detection</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Counterfactual simulator</strong>
+                    <small class="d-block mt-2">Implemented — model-based what-if simulation</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="module-card">
+                    <strong>Prediction uncertainty</strong>
+                    <small class="d-block mt-2">Implemented — model-based what-if simulation</small>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="panel mt-4 p-4 rounded-4">
+        <h4>About AeroCast AI</h4>
+
+        <p class="text-secondary mt-3">
+            AeroCast AI is an independent student research prototype
+            exploring how machine learning and meteorological observations
+            can be combined to understand and forecast urban air pollution.
+            It uses historical PM2.5 and weather data from six Delhi NCR
+            monitoring stations.
+        </p>
+
+        <p class="small text-secondary mb-0">
+            This prototype does not provide live pollution measurements,
+            official AQI values, or official government forecasts.
+            Its current model predicts PM2.5 one hour ahead using historical
+            research data.
+        </p>
+    </section>
+
+</main>
+
+<footer class="text-center py-4">
+    AeroCast AI | Independent Research Prototype | 2026
+</footer>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>
